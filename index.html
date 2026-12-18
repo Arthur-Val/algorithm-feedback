@@ -480,6 +480,7 @@
                   <th class="py-3 px-3.5">เฉลี่ย</th>
                   <th class="py-3 px-3.5">แท็ก</th>
                   <th class="py-3 px-3.5">ความเห็น</th>
+                  <th class="py-3 px-3.5 text-right">จัดการ</th>
                 </tr>
               </thead>
               <tbody id="responsesTableBody" class="divide-y divide-[#ff4da6]/15"></tbody>
@@ -664,21 +665,129 @@
 
     const GAS_SCRIPT_CODE = `const SHEET_NAME = "${SHEET_NAME}";
 
-function doPost(e) {
+function doGet(e) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName(SHEET_NAME);
-    if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+    const mode = (e && e.parameter && e.parameter.mode) || "summary";
+    const callback = (e && e.parameter && e.parameter.callback) || "";
 
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow([
-        "Timestamp", "Game", "Version", "Player", "Role",
-        "Gameplay", "Graphics/Art", "Audio/SFX", "Story/Concept", "Overall",
-        "Average", "Tags", "Comment"
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME);
+
+    let payload = {
+      status: "ok",
+      mode: mode,
+      totalReviewers: 0,
+      overallAverage: 0,
+      topCategory: "-",
+      averages: { gameplay: 0, graphics: 0, audio: 0, story: 0, overall: 0 },
+      recentReviews: []
+    };
+
+    if (sheet && sheet.getLastRow() > 1) {
+      const rows = sheet.getDataRange().getValues();
+      const body = rows.slice(1).filter(r => r.some(cell => String(cell || "").trim() !== ""));
+      const count = body.length;
+
+      const totals = { gameplay: 0, graphics: 0, audio: 0, story: 0, overall: 0 };
+      const recent = [];
+
+      body.forEach(r => {
+        const gameplay = Number(r[5] || 0);
+        const graphics = Number(r[6] || 0);
+        const audio = Number(r[7] || 0);
+        const story = Number(r[8] || 0);
+        const overall = Number(r[9] || 0);
+
+        totals.gameplay += gameplay;
+        totals.graphics += graphics;
+        totals.audio += audio;
+        totals.story += story;
+        totals.overall += overall;
+
+        recent.push({
+          timestamp: r[0] ? String(r[0]) : "",
+          playerName: r[3] ? String(r[3]) : "ไม่ระบุชื่อ",
+          role: r[4] ? String(r[4]) : "-",
+          overall: overall,
+          average: Number(r[10] || ((gameplay + graphics + audio + story + overall) / 5).toFixed(2)),
+          tags: r[11] ? String(r[11]).split(",").map(s => s.trim()).filter(Boolean) : [],
+          comment: r[12] ? String(r[12]) : ""
+        });
+      });
+
+      const averages = {};
+      let sumAvg = 0;
+      let topCategory = "-";
+      let topVal = -1;
+      const labels = {
+        gameplay: "Gameplay",
+        graphics: "Art & UI",
+        story: "Story",
+        audio: "Sound",
+        overall: "Overall"
+      };
+
+      Object.keys(labels).forEach(k => {
+        const avg = count ? totals[k] / count : 0;
+        averages[k] = Number(avg.toFixed(2));
+        sumAvg += avg;
+        if (count && avg > topVal) {
+          topVal = avg;
+          topCategory = labels[k];
+        }
+      });
+
+      payload = {
+        status: "ok",
+        mode: mode,
+        totalReviewers: count,
+        overallAverage: count ? Number((sumAvg / 5).toFixed(2)) : 0,
+        topCategory: topCategory,
+        averages: averages,
+        recentReviews: recent.slice(-15).reverse()
+      };
+    }
+
+    const json = JSON.stringify(payload);
+    if (callback && /^[a-zA-Z0-9_$.]+$/.test(callback)) {
+      return ContentService
+        .createTextOutput(callback + "(" + json + ");")
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+
+    return ContentService
+      .createTextOutput(json)
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    const errJson = JSON.stringify({ status: "error", message: String(err) });
+    const callback = (e && e.parameter && e.parameter.callback) || "";
+    if (callback && /^[a-zA-Z0-9_$.]+$/.test(callback)) {
+      return ContentService
+        "Comment"
       ]);
     }
 
     const d = JSON.parse(e.postData.contents || "{}");
+
+    if (d.action === "delete") {
+      const targetTs = String(d.timestamp || "").trim();
+      const targetPlayer = String(d.playerName || "").trim();
+      const lastRow = sheet.getLastRow();
+      let deletedCount = 0;
+      for (let row = lastRow; row >= 2; row--) {
+        const vals = sheet.getRange(row, 1, 1, 13).getValues()[0];
+        const cellTs = vals[0] instanceof Date ? vals[0].toISOString() : String(vals[0] || "");
+        const cellPlayer = String(vals[3] || "");
+        if ((targetTs && cellTs === targetTs) || (!targetTs && targetPlayer && cellPlayer === targetPlayer)) {
+          sheet.deleteRow(row);
+          deletedCount++;
+          break;
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({ status: "ok", deleted: deletedCount }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const r = d.ratings || {};
     const avg = (
       (Number(r.gameplay || 0) + Number(r.graphics || 0) +
@@ -961,21 +1070,81 @@ function doPost(e) {
         if (notify) showToast('แสดงสรุปจาก Local (ยังไม่ได้ตั้งค่า Google Sheets URL)', 'info');
         return;
       }
+
+      const applySummaryPayload = (data) => {
+        if (!data || typeof data.totalReviewers !== 'number') return false;
+        if (Array.isArray(data.recentReviews) && data.recentReviews.length) {
+          const normalized = data.recentReviews.map(r => ({
+            timestamp: r.timestamp || new Date().toISOString(),
+            playerName: r.playerName || 'ไม่ระบุชื่อ',
+            playerRole: r.role || '-',
+            ratings: {
+              gameplay: Number(r.gameplay ?? data.averages?.gameplay ?? 0),
+              graphics: Number(r.graphics ?? data.averages?.graphics ?? 0),
+              audio: Number(r.audio ?? data.averages?.audio ?? 0),
+              story: Number(r.story ?? data.averages?.story ?? 0),
+              overall: Number(r.overall ?? 0),
+            },
+            average: Number(r.average ?? r.overall ?? 0).toFixed(2),
+            tags: Array.isArray(r.tags) ? r.tags : [],
+            comment: r.comment || '',
+          }));
+          localStorage.setItem(KEYS.ENTRIES, JSON.stringify(normalized));
+        }
+        renderHomeSummary({
+          totalReviewers: data.totalReviewers,
+          overallAverage: Number(data.overallAverage || 0).toFixed(2),
+          topCategory: data.topCategory || '-',
+          averages: data.averages || {},
+        }, 'Google Sheets Live');
+        return true;
+      };
+
+      const fetchJsonp = (url) => new Promise((resolve, reject) => {
+        const cbName = 'algoGasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const sep = url.includes('?') ? '&' : '?';
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, 8000);
+
+        const cleanup = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+        };
+
+        window[cbName] = (payload) => {
+          cleanup();
+          resolve(payload);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP load error'));
+        };
+        script.src = `${url}${sep}mode=summary&callback=${cbName}&_=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+
       try {
         const sep = gasUrl.includes('?') ? '&' : '?';
         const res = await fetch(`${gasUrl}${sep}mode=summary`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (data && typeof data.totalReviewers === 'number') {
-          renderHomeSummary({
-            totalReviewers: data.totalReviewers,
-            overallAverage: Number(data.overallAverage || 0).toFixed(2),
-            topCategory: data.topCategory || '-',
-            averages: data.averages || {},
-          }, 'Google Sheets Live');
-          if (notify) showToast('อัปเดตสรุปจาก Google Sheets แล้ว', 'success');
+        if (applySummaryPayload(data) && notify) {
+          showToast('อัปเดตสรุปจาก Google Sheets แล้ว', 'success');
         }
       } catch {
+        try {
+          const data = await fetchJsonp(gasUrl);
+          if (applySummaryPayload(data)) {
+            if (notify) showToast('อัปเดตสรุปจาก Google Sheets (JSONP) แล้ว', 'success');
+            return;
+          }
+        } catch {
+          // Fall back to local cache silently
+        }
         renderHomeSummary(null, 'Local (Fallback)');
         if (notify) showToast('ดึงสรุปจาก Sheet ไม่ได้ ใช้ข้อมูล Local แทน', 'warning');
       }
@@ -1077,6 +1246,40 @@ function doPost(e) {
       renderAdminDashboard();
       renderHomeSummary();
       showToast('ล้างข้อมูลสำรองในเครื่องเรียบร้อยแล้ว', 'info');
+    }
+
+    async function deleteEntryAt(index) {
+      if (!requireAdmin('ลบข้อมูล Feedback')) return;
+      const entries = getEntries();
+      const target = entries[index];
+      if (!target) return;
+
+      const next = entries.filter((_, i) => i !== index);
+      localStorage.setItem(KEYS.ENTRIES, JSON.stringify(next));
+      document.getElementById('adminCountBadge').textContent = next.length;
+      renderAdminDashboard();
+      renderHomeSummary();
+
+      const gasUrl = (localStorage.getItem(KEYS.GAS_URL) || '').trim();
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'delete',
+              timestamp: target.timestamp || '',
+              playerName: target.playerName || '',
+            }),
+          });
+          showToast('ลบข้อมูลในเครื่องและส่งคำสั่งลบไป Google Sheet แล้ว', 'success');
+        } catch {
+          showToast('ลบในเครื่องแล้ว แต่ส่งคำสั่งลบไป Google Sheet ไม่สำเร็จ', 'warning');
+        }
+      } else {
+        showToast('ลบข้อมูลเทสในเครื่องเรียบร้อยแล้ว', 'info');
+      }
     }
 
     function renderRatings() {
@@ -1269,8 +1472,8 @@ function doPost(e) {
 
       const tbody = document.getElementById('responsesTableBody');
       tbody.innerHTML = !count
-        ? `<tr><td colspan="6" class="py-8 text-center text-[#ffd6e9]/60">ยังไม่มีข้อมูลสำรองในเครื่อง</td></tr>`
-        : entries.slice(0, 30).map(e => `
+        ? `<tr><td colspan="7" class="py-8 text-center text-[#ffd6e9]/60">ยังไม่มีข้อมูลสำรองในเครื่อง</td></tr>`
+        : entries.slice(0, 30).map((e, idx) => `
           <tr class="hover:bg-[#ff4da6]/5">
             <td class="py-2.5 px-3.5 text-xs text-[#ffd6e9]/70 whitespace-nowrap">${escapeHtml(new Date(e.timestamp).toLocaleString('th-TH'))}</td>
             <td class="py-2.5 px-3.5 font-medium text-white whitespace-nowrap">${escapeHtml(e.playerName)}</td>
@@ -1278,8 +1481,21 @@ function doPost(e) {
             <td class="py-2.5 px-3.5 font-display font-bold text-[#ff4da6] whitespace-nowrap">${escapeHtml(e.average)}</td>
             <td class="py-2.5 px-3.5 text-xs text-[#ffd6e9]/80">${escapeHtml((e.tags || []).join(', ') || '-')}</td>
             <td class="py-2.5 px-3.5 text-xs text-[#ffd6e9]/85 max-w-xs">${escapeHtml(e.comment || '-')}</td>
+            <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
+              <button type="button" data-delete-idx="${idx}" class="delete-entry-btn px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 border border-rose-500/40 text-rose-200 text-xs inline-flex items-center gap-1 transition cursor-pointer" title="ลบรายการนี้">
+                <i class="fa-regular fa-trash-can"></i>
+                <span>ลบ</span>
+              </button>
+            </td>
           </tr>
         `).join('');
+
+      tbody.querySelectorAll('.delete-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.deleteIdx);
+          deleteEntryAt(idx);
+        });
+      });
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
