@@ -102,6 +102,12 @@
       box-shadow: 0 0 14px rgba(255, 77, 166, 0.32);
     }
 
+    .nav-tab-active {
+      background: linear-gradient(135deg, #c91868 0%, #ff4da6 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(255, 77, 166, 0.35);
+    }
+
     @keyframes toastIn {
       from { transform: translateY(-16px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -155,76 +161,151 @@
   <!-- Main Container -->
   <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
-    <!-- Hero Window-Frame Cover Card -->
-    <section class="algo-card rounded-2xl sm:rounded-3xl overflow-hidden">
-      <div class="px-4 py-2.5 bg-[#160815] border-b border-[#ff4da6]/30 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs font-display tracking-widest text-[#ffd6e9]/80">
-          <span class="w-2.5 h-2.5 rounded-sm bg-[#ff4da6]"></span>
-          <span>SYS://ALGORITHM_PLAYTEST.EXE</span>
-        </div>
-        <div class="flex items-center gap-1.5 font-mono text-xs text-[#ffd6e9]/80 select-none">
-          <span class="w-6 h-5 rounded bg-[#271024] border border-[#ff4da6]/30 flex items-center justify-center">-</span>
-          <span class="w-6 h-5 rounded bg-[#271024] border border-[#ff4da6]/30 flex items-center justify-center">□</span>
-          <span class="w-6 h-5 rounded bg-[#c91868]/45 border border-[#ff4da6]/50 flex items-center justify-center text-white">×</span>
-        </div>
-      </div>
-
-      <div class="relative min-h-[210px] sm:min-h-[270px] flex flex-col items-center justify-center p-6 sm:p-8 text-center overflow-hidden">
-        <img id="heroCoverImg" src="./assets/cover.png" alt="#ALGORITHM Cover" class="absolute inset-0 w-full h-full object-cover" />
-
-        <svg id="heroCoverFallbackSvg" class="hidden absolute inset-0 w-full h-full" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="algoBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#280a22" />
-              <stop offset="55%" stop-color="#120611" />
-              <stop offset="100%" stop-color="#450d34" />
-            </linearGradient>
-          </defs>
-          <rect width="800" height="320" fill="url(#algoBgGrad)" />
-          <rect x="20" y="20" width="760" height="280" rx="14" fill="none" stroke="#ff4da6" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="10 6" />
-          <path d="M90 250 Q400 100 710 215" fill="none" stroke="#ff4da6" stroke-opacity="0.35" stroke-width="3" />
-        </svg>
-
-        <div class="absolute inset-0 bg-gradient-to-t from-[#100610] via-[#100610]/65 to-[#100610]/30"></div>
-
-        <div class="relative z-10 flex flex-col items-center gap-3 max-w-xl">
-          <img id="heroLogoImg" src="./assets/logo.png" alt="#ALGORITHM Logo" class="max-h-24 sm:max-h-32 w-auto object-contain drop-shadow-[0_0_18px_rgba(255,77,166,0.9)]" />
-          <div id="heroLogoFallback" class="hidden flex-col items-center">
-            <span class="px-3 py-0.5 rounded-full bg-[#ff4da6]/20 border border-[#ff4da6]/50 text-[#ffd6e9] text-[11px] font-display tracking-widest mb-2">
-              ♥ PIXEL HEART // CURSOR ♥
-            </span>
-            <h2 id="heroFallbackTitle" class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-white drop-shadow-[0_0_20px_rgba(255,77,166,0.85)]">
-              #ALGORITHM
-            </h2>
-          </div>
-          <p class="text-xs sm:text-sm text-[#ffd6e9]/90 max-w-md">
-            ขอบคุณที่ร่วมทดลองเล่นโปรเจคจบเกม <span id="heroSubtitleTitle" class="font-display text-[#ff4da6]">#ALGORITHM</span> ความเห็นของคุณช่วยให้ทีมพัฒนาปรับปรุงเกมได้ดียิ่งขึ้น
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Admin-Only Tab Switcher (Hidden completely for regular visitors) -->
-    <div id="adminTabBar" class="hidden items-center gap-2 p-1.5 rounded-2xl algo-card">
-      <button id="tabFormBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer btn-neon text-white">
-        <i class="fa-solid fa-pen-to-square"></i>
-        <span>แบบฟอร์ม Feedback</span>
+    <!-- Clean Navigation Tabs: หน้าหลัก (Overall), ประเมินเกม, Admin Dashboard (Admin only) -->
+    <nav aria-label="Primary Navigation" class="flex items-center gap-2 p-1.5 rounded-2xl algo-card">
+      <button id="navHomeBtn" type="button" class="nav-tab-active flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+        <i class="fa-solid fa-house"></i>
+        <span>หน้าหลัก (Overall)</span>
       </button>
-      <button id="tabAdminBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer text-[#ffd6e9]/85 hover:bg-[#ff4da6]/15">
+      <button id="navFeedbackBtn" type="button" class="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer text-[#ffd6e9]/85 hover:bg-[#ff4da6]/15">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>ประเมินเกม</span>
+      </button>
+      <button id="navAdminBtn" type="button" class="hidden flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-display font-semibold items-center justify-center gap-2 transition cursor-pointer text-[#ffd6e9]/85 hover:bg-[#ff4da6]/15">
         <i class="fa-solid fa-shield-halved text-[#ff4da6]"></i>
         <span>Admin Dashboard</span>
         <span id="adminCountBadge" class="px-2 py-0.5 text-[11px] rounded-full bg-[#ff4da6]/25 text-white font-bold">0</span>
       </button>
-    </div>
+    </nav>
 
-    <!-- VIEW 1: Feedback Form (Always accessible to visitors) -->
-    <section id="formView" class="space-y-6">
+    <!-- VIEW 0: Home / Overall Landing View (Default Entry View) -->
+    <section id="homeView" class="space-y-6">
+      <!-- Hero Window-Frame Cover Card (Directly uses ./assets/cover.png & ./assets/logo.png) -->
+      <div class="algo-card rounded-2xl sm:rounded-3xl overflow-hidden">
+        <div class="px-4 py-2.5 bg-[#160815] border-b border-[#ff4da6]/30 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-display tracking-widest text-[#ffd6e9]/80">
+            <span class="w-2.5 h-2.5 rounded-sm bg-[#ff4da6]"></span>
+            <span>SYS://ALGORITHM_OVERALL.EXE</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="assetStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-display px-2.5 py-0.5 rounded-full bg-[#ff4da6]/15 border border-[#ff4da6]/35 text-[#ffd6e9]">
+              <i class="fa-solid fa-image text-[#ff4da6]"></i>
+              <span>Assets: Checking...</span>
+            </span>
+            <div class="hidden sm:flex items-center gap-1.5 font-mono text-xs text-[#ffd6e9]/80 select-none">
+              <span class="w-6 h-5 rounded bg-[#271024] border border-[#ff4da6]/30 flex items-center justify-center">-</span>
+              <span class="w-6 h-5 rounded bg-[#271024] border border-[#ff4da6]/30 flex items-center justify-center">□</span>
+              <span class="w-6 h-5 rounded bg-[#c91868]/45 border border-[#ff4da6]/50 flex items-center justify-center text-white">×</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative min-h-[235px] sm:min-h-[300px] flex flex-col items-center justify-center p-6 sm:p-8 text-center overflow-hidden">
+          <img id="heroCoverImg" src="./assets/cover.png" alt="#ALGORITHM Cover" class="absolute inset-0 w-full h-full object-cover" />
+
+          <svg id="heroCoverFallbackSvg" class="hidden absolute inset-0 w-full h-full" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="algoBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#280a22" />
+                <stop offset="55%" stop-color="#120611" />
+                <stop offset="100%" stop-color="#450d34" />
+              </linearGradient>
+            </defs>
+            <rect width="800" height="320" fill="url(#algoBgGrad)" />
+            <rect x="20" y="20" width="760" height="280" rx="14" fill="none" stroke="#ff4da6" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="10 6" />
+            <path d="M90 250 Q400 100 710 215" fill="none" stroke="#ff4da6" stroke-opacity="0.35" stroke-width="3" />
+          </svg>
+
+          <div class="absolute inset-0 bg-gradient-to-t from-[#100610] via-[#100610]/65 to-[#100610]/30"></div>
+
+          <div class="relative z-10 flex flex-col items-center gap-3.5 max-w-xl">
+            <img id="heroLogoImg" src="./assets/logo.png" alt="#ALGORITHM Logo" class="max-h-24 sm:max-h-32 w-auto object-contain drop-shadow-[0_0_18px_rgba(255,77,166,0.9)]" />
+            <div id="heroLogoFallback" class="hidden flex-col items-center">
+              <span class="px-3 py-0.5 rounded-full bg-[#ff4da6]/20 border border-[#ff4da6]/50 text-[#ffd6e9] text-[11px] font-display tracking-widest mb-2">
+                ♥ PIXEL HEART // CURSOR ♥
+              </span>
+              <h2 id="heroFallbackTitle" class="font-display text-3xl sm:text-5xl font-bold tracking-wider text-white drop-shadow-[0_0_20px_rgba(255,77,166,0.85)]">
+                #ALGORITHM
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-[#ffd6e9]/90 max-w-md">
+              สรุปภาพรวมคะแนนจากผู้เล่นและกรรมการสำหรับโปรเจคจบเกม <span id="heroSubtitleTitle" class="font-display text-[#ff4da6]">#ALGORITHM</span>
+            </p>
+            <div class="pt-1">
+              <button id="homeStartFeedbackBtn" type="button" class="btn-neon px-7 py-3 rounded-2xl text-white font-display font-bold text-sm sm:text-base tracking-wide inline-flex items-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-play"></i>
+                <span>ประเมินเกม (Start Feedback)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Overall Status Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="algo-card rounded-2xl p-4">
+          <div class="text-xs text-[#ffd6e9]/70 flex items-center justify-between mb-1.5">
+            <span>ผู้ให้คะแนนทั้งหมด</span>
+            <i class="fa-solid fa-users text-[#ff4da6]"></i>
+          </div>
+          <div id="homeTotalCount" class="font-display text-2xl sm:text-3xl font-bold text-white">0</div>
+          <div id="homeSummarySource" class="text-[11px] text-[#ffd6e9]/55 mt-1">แหล่งข้อมูล: Local</div>
+        </div>
+
+        <div class="algo-card rounded-2xl p-4">
+          <div class="text-xs text-[#ffd6e9]/70 flex items-center justify-between mb-1.5">
+            <span>คะแนนเฉลี่ยรวม</span>
+            <i class="fa-solid fa-star text-[#ff4da6]"></i>
+          </div>
+          <div class="font-display text-2xl sm:text-3xl font-bold text-[#ff4da6]">
+            <span id="homeAvgScore">-</span><span class="text-sm text-[#ffd6e9]/55">/5.0</span>
+          </div>
+          <div class="text-[11px] text-[#ffd6e9]/55 mt-1">จาก 5 หมวดหลัก</div>
+        </div>
+
+        <div class="algo-card rounded-2xl p-4">
+          <div class="text-xs text-[#ffd6e9]/70 flex items-center justify-between mb-1.5">
+            <span>หมวดคะแนนสูงสุด</span>
+            <i class="fa-solid fa-trophy text-[#ff4da6]"></i>
+          </div>
+          <div id="homeTopCategory" class="font-display text-lg sm:text-xl font-bold text-white truncate">-</div>
+          <div class="text-[11px] text-[#ffd6e9]/55 mt-1">อิงค่าเฉลี่ยปัจจุบัน</div>
+        </div>
+
+        <div class="algo-card rounded-2xl p-4">
+          <div class="text-xs text-[#ffd6e9]/70 flex items-center justify-between mb-1.5">
+            <span>สถานะการเชื่อมต่อ</span>
+            <i class="fa-solid fa-plug text-[#ff4da6]"></i>
+          </div>
+          <div id="homeConnStatus" class="font-display text-base sm:text-lg font-bold text-[#ffd6e9] truncate">Local Mode</div>
+          <button id="homeRefreshSummaryBtn" type="button" class="text-[11px] text-[#ff4da6] hover:underline mt-1 inline-flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-rotate"></i>
+            <span>รีเฟรชสรุป</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact 5-Category Breakdown Preview -->
+      <div class="algo-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#ff4da6]/25 pb-3">
+          <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-simple text-[#ff4da6]"></i>
+            สรุปคะแนนรายหมวด (Overall Preview)
+          </h3>
+          <span class="text-xs text-[#ffd6e9]/65 font-display">SCALE 0–5</span>
+        </div>
+        <div id="homeCategoryBars" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Feedback Form (Public) -->
+    <section id="formView" class="hidden space-y-6">
       <form id="feedbackForm" class="algo-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 space-y-7">
         <!-- Player Info -->
         <div class="space-y-4">
           <div class="flex items-center gap-2.5 border-b border-[#ff4da6]/25 pb-2.5">
             <i class="fa-solid fa-user-astronaut text-[#ff4da6]"></i>
-            <h3 class="font-display font-semibold text-base sm:text-lg text-white">ข้อมูลผู้ประเมิน</h3>
+            <h3 class="font-display font-semibold text-base sm:text-lg text-white">ข้อมูลผู้เล่น</h3>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -235,62 +316,55 @@
               <input
                 id="playerName"
                 type="text"
-                placeholder="เช่น PixelHeart, Tester01"
+                placeholder="เช่น Alice_01, PixelCat, ไม่ระบุตัวตน"
                 class="w-full rounded-xl bg-[#100610]/85 border border-[#ff4da6]/30 focus:border-[#ff4da6] focus:ring-2 focus:ring-[#ff4da6]/25 px-4 py-2.5 text-sm text-white placeholder-[#ffd6e9]/35 outline-none transition"
               />
             </div>
 
             <div>
               <label for="playerRole" class="block text-sm text-[#ffd6e9]/90 mb-1.5">
-                บทบาท / สังกัด <span class="text-[#ff4da6]">*</span>
+                บทบาท / กลุ่มผู้เล่น <span class="text-[#ff4da6]">*</span>
               </label>
               <select
                 id="playerRole"
                 required
                 class="w-full rounded-xl bg-[#100610]/85 border border-[#ff4da6]/30 focus:border-[#ff4da6] focus:ring-2 focus:ring-[#ff4da6]/25 px-4 py-2.5 text-sm text-white outline-none transition"
               >
-                <option value="ผู้เล่นทั่วไป">ผู้เล่นทั่วไป</option>
-                <option value="กรรมการ">กรรมการ</option>
-                <option value="เพื่อนร่วมรุ่น">เพื่อนร่วมรุ่น</option>
+                <option value="นักศึกษา">นักศึกษา</option>
+                <option value="เกมเมอร์ทั่วไป">เกมเมอร์ทั่วไป</option>
+                <option value="อาจารย์/กรรมการ">อาจารย์ / กรรมการ</option>
+                <option value="ผู้ทดสอบ Playtest">ผู้ทดสอบ Playtest</option>
               </select>
             </div>
           </div>
         </div>
 
-        <!-- 5 Star Ratings -->
+        <!-- 5 Star Rating Categories -->
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-[#ff4da6]/25 pb-2.5">
             <div class="flex items-center gap-2.5">
               <i class="fa-solid fa-star text-[#ff4da6]"></i>
-              <h3 class="font-display font-semibold text-base sm:text-lg text-white">ให้คะแนน 5 ด้าน (1–5 ดาว)</h3>
+              <h3 class="font-display font-semibold text-base sm:text-lg text-white">ให้คะแนน 5 ด้านหลัก (1–5 ดาว)</h3>
             </div>
             <span id="avgPreview" class="text-xs font-display font-semibold px-2.5 py-1 rounded-lg bg-[#ff4da6]/15 text-[#ffd6e9] border border-[#ff4da6]/35">
               เฉลี่ย: - / 5.0
             </span>
           </div>
-
           <div id="ratingCategories" class="space-y-3"></div>
         </div>
 
-        <!-- Tag Chips -->
-        <div class="space-y-3">
+        <!-- Highlight & Bug Tags -->
+        <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-[#ff4da6]/25 pb-2.5">
             <div class="flex items-center gap-2.5">
               <i class="fa-solid fa-tags text-[#ff4da6]"></i>
-              <h3 class="font-display font-semibold text-base sm:text-lg text-white">แท็กจุดเด่น / บั๊กและข้อเสนอแนะ</h3>
+              <h3 class="font-display font-semibold text-base sm:text-lg text-white">แท็กจุดเด่น / บั๊กที่พบ</h3>
             </div>
             <span class="text-xs text-[#ffd6e9]/60">เลือกได้หลายข้อ</span>
           </div>
-
-          <div class="space-y-3">
-            <div>
-              <p class="text-xs font-medium text-[#ff4da6] mb-2">จุดเด่น</p>
-              <div id="highlightTags" class="flex flex-wrap gap-2"></div>
-            </div>
-            <div>
-              <p class="text-xs font-medium text-rose-300 mb-2">บั๊ก / ข้อเสนอแนะ</p>
-              <div id="bugTags" class="flex flex-wrap gap-2"></div>
-            </div>
+          <div class="space-y-2.5">
+            <div id="highlightTags" class="flex flex-wrap gap-2"></div>
+            <div id="bugTags" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
@@ -514,7 +588,7 @@
             id="adminPasscodeInput"
             type="password"
             required
-            placeholder="*****"
+            placeholder="ค่าเริ่มต้น: algo2026"
             class="w-full rounded-xl bg-[#100610] border border-[#ff4da6]/35 px-4 py-2.5 text-sm text-white outline-none focus:border-[#ff4da6]"
           />
         </div>
@@ -536,7 +610,7 @@
     // =========================================================
     // 1. Constants & Storage Keys
     // =========================================================
-    const DEFAULT_PASSCODE = 'Arthur';
+    const DEFAULT_PASSCODE = 'algo2026';
     const DEFAULT_COVER = './assets/cover.png';
     const DEFAULT_LOGO = './assets/logo.png';
     const SHEET_NAME = 'Game Project Feedback Data';
@@ -551,14 +625,25 @@
 
     const RATING_CATS = [
       { key: 'gameplay', label: 'Gameplay', sub: 'ระบบการเล่น', icon: 'fa-gamepad' },
-      { key: 'graphics', label: 'Graphics / Art', sub: 'ภาพและงานศิลป์', icon: 'fa-palette' },
-      { key: 'audio', label: 'Audio / SFX', sub: 'เสียงและเอฟเฟกต์', icon: 'fa-volume-high' },
-      { key: 'story', label: 'Story / Concept', sub: 'เนื้อเรื่องและคอนเซปต์', icon: 'fa-book-open' },
+      { key: 'graphics', label: 'Art & UI', sub: 'ภาพและงานศิลป์', icon: 'fa-palette' },
+      { key: 'story', label: 'Story', sub: 'เนื้อเรื่องและคอนเซปต์', icon: 'fa-book-open' },
+      { key: 'audio', label: 'Sound', sub: 'เสียงและเอฟเฟกต์', icon: 'fa-volume-high' },
       { key: 'overall', label: 'Overall', sub: 'ภาพรวมทั้งหมด', icon: 'fa-crown' },
     ];
 
-    const HIGHLIGHT_TAGS = ['เกมเพลย์ลื่น', 'ภาพสวยมาก', 'เพลงดี', 'คอนเซปต์เจ๋ง'];
-    const BUG_TAGS = ['บั๊ก UI', 'คอนโทรลหน่วง', 'สมดุลยาก/ง่าย', 'ข้อความอ่านยาก'];
+    const HIGHLIGHT_TAGS = [
+      'ภาพสวยมีเอกลักษณ์',
+      'เพลง/เสียงเข้ากับธีม',
+      'คอนเซปต์น่าสนใจ',
+      'ควบคุมลื่นไหล',
+    ];
+
+    const BUG_TAGS = [
+      'บั๊กการชน/ฉาก',
+      'UI/ปุ่มกดยังไม่ชัด',
+      'สมดุลความยาก',
+      'เฟรมเรตตก',
+    ];
 
     const GAS_SCRIPT_CODE = `const SHEET_NAME = "${SHEET_NAME}";
 
@@ -609,6 +694,66 @@ function doPost(e) {
   }
 }`;
 
+    let activeTab = 'home';
+
+    function setActiveTab(tab) {
+      if (tab === 'admin' && !isAdmin()) {
+        showToast('ต้องเข้าสู่ระบบ Admin ก่อนจึงจะเปิด Admin Dashboard ได้', 'error');
+        return;
+      }
+      activeTab = tab;
+
+      const homeView = document.getElementById('homeView');
+      const formView = document.getElementById('formView');
+      const adminView = document.getElementById('adminView');
+
+      homeView.classList.toggle('hidden', tab !== 'home');
+      formView.classList.toggle('hidden', tab !== 'feedback');
+      adminView.classList.toggle('hidden', tab !== 'admin');
+
+      const navHome = document.getElementById('navHomeBtn');
+      const navFeedback = document.getElementById('navFeedbackBtn');
+      const navAdmin = document.getElementById('navAdminBtn');
+
+      const inactiveClass = 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer text-[#ffd6e9]/85 hover:bg-[#ff4da6]/15';
+      const activeClass = 'nav-tab-active flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer';
+
+      navHome.className = tab === 'home' ? activeClass : inactiveClass;
+      navFeedback.className = tab === 'feedback' ? activeClass : inactiveClass;
+      navAdmin.className = (isAdmin() ? 'flex ' : 'hidden ') + (tab === 'admin' ? activeClass : inactiveClass);
+
+      if (tab === 'home') {
+        renderHomeSummary();
+      } else if (tab === 'admin' && isAdmin()) {
+        renderAdminDashboard();
+      }
+    }
+
+    function syncAdminUI() {
+      const authed = isAdmin();
+      const badge = document.getElementById('adminBadge');
+      const loginBtn = document.getElementById('adminLoginBtn');
+      const loginLabel = document.getElementById('adminLoginLabel');
+      const navAdmin = document.getElementById('navAdminBtn');
+
+      badge.classList.toggle('hidden', !authed);
+      badge.classList.toggle('flex', authed);
+      loginLabel.textContent = authed ? 'Admin Active' : 'Admin Login';
+      loginBtn.querySelector('i').className = authed
+        ? 'fa-solid fa-unlock text-emerald-400'
+        : 'fa-solid fa-lock text-[#ff4da6]';
+
+      navAdmin.classList.toggle('hidden', !authed);
+      navAdmin.classList.toggle('flex', authed);
+
+      if (authed) {
+        document.getElementById('adminCountBadge').textContent = getEntries().length;
+      } else if (activeTab === 'admin') {
+        setActiveTab('home');
+      }
+      renderHomeSummary();
+    }
+
     const ratingsState = { gameplay: 0, graphics: 0, audio: 0, story: 0, overall: 0 };
     const selectedTags = new Set();
 
@@ -638,32 +783,6 @@ function doPost(e) {
         return false;
       }
       return true;
-    }
-
-    function syncAdminUI() {
-      const authed = isAdmin();
-      const badge = document.getElementById('adminBadge');
-      const loginBtn = document.getElementById('adminLoginBtn');
-      const loginLabel = document.getElementById('adminLoginLabel');
-      const tabBar = document.getElementById('adminTabBar');
-      const adminView = document.getElementById('adminView');
-
-      badge.classList.toggle('hidden', !authed);
-      badge.classList.toggle('flex', authed);
-      loginLabel.textContent = authed ? 'Admin Active' : 'Admin Login';
-      loginBtn.querySelector('i').className = authed
-        ? 'fa-solid fa-unlock text-emerald-400'
-        : 'fa-solid fa-lock text-[#ff4da6]';
-
-      tabBar.classList.toggle('hidden', !authed);
-      tabBar.classList.toggle('flex', authed);
-
-      if (!authed) {
-        adminView.classList.add('hidden');
-        document.getElementById('formView').classList.remove('hidden');
-      } else {
-        document.getElementById('adminCountBadge').textContent = getEntries().length;
-      }
     }
 
     // =========================================================
@@ -718,25 +837,48 @@ function doPost(e) {
 
       const coverImg = document.getElementById('heroCoverImg');
       const coverFallback = document.getElementById('heroCoverFallbackSvg');
-      coverFallback.classList.add('hidden');
-      coverImg.classList.remove('hidden');
-      coverImg.onerror = () => {
-        coverImg.classList.add('hidden');
-        coverFallback.classList.remove('hidden');
-      };
-      coverImg.src = b.coverSrc;
-
       const heroLogo = document.getElementById('heroLogoImg');
       const heroLogoFallback = document.getElementById('heroLogoFallback');
       const headerLogo = document.getElementById('headerLogoImg');
       const headerLogoFallback = document.getElementById('headerLogoFallback');
+      const assetBadge = document.getElementById('assetStatusBadge');
+
+      let coverOk = false;
+      let logoOk = false;
+
+      const refreshAssetBadge = () => {
+        if (coverOk && logoOk) {
+          assetBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-display px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+          assetBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Assets: Loaded</span>';
+        } else if (coverOk || logoOk) {
+          assetBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-display px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200';
+          assetBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>Assets: ${coverOk ? 'Cover' : 'Logo'} only</span>`;
+        } else {
+          assetBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-display px-2.5 py-0.5 rounded-full bg-[#ff4da6]/15 border border-[#ff4da6]/35 text-[#ffd6e9]';
+          assetBadge.innerHTML = '<i class="fa-solid fa-image text-[#ff4da6]"></i><span>Assets: Fallback</span>';
+        }
+      };
+
+      coverFallback.classList.add('hidden');
+      coverImg.classList.remove('hidden');
+      coverImg.onload = () => { coverOk = true; refreshAssetBadge(); };
+      coverImg.onerror = () => {
+        coverOk = false;
+        coverImg.classList.add('hidden');
+        coverFallback.classList.remove('hidden');
+        refreshAssetBadge();
+      };
+      coverImg.src = b.coverSrc;
 
       heroLogoFallback.classList.add('hidden');
       heroLogo.classList.remove('hidden');
+      heroLogo.onload = () => { logoOk = true; refreshAssetBadge(); };
       heroLogo.onerror = () => {
+        logoOk = false;
         heroLogo.classList.add('hidden');
         heroLogoFallback.classList.remove('hidden');
         heroLogoFallback.classList.add('flex');
+        refreshAssetBadge();
       };
       heroLogo.src = b.logoSrc;
 
@@ -751,6 +893,89 @@ function doPost(e) {
       if (isAdmin()) {
         document.getElementById('adminGameTitle').value = b.gameTitle;
         document.getElementById('adminGameVersion').value = b.gameVersion;
+      }
+    }
+
+    function computeSummaryFromEntries(entries) {
+      const count = entries.length;
+      const totals = { gameplay: 0, graphics: 0, story: 0, audio: 0, overall: 0 };
+      entries.forEach(e => {
+        RATING_CATS.forEach(c => {
+          totals[c.key] += Number(e.ratings?.[c.key] ?? e[c.key] ?? 0);
+        });
+      });
+      const averages = {};
+      let sumAvg = 0;
+      let topCategory = '-';
+      let topVal = -1;
+      RATING_CATS.forEach(c => {
+        const avg = count ? totals[c.key] / count : 0;
+        averages[c.key] = Number(avg.toFixed(2));
+        sumAvg += avg;
+        if (count && avg > topVal) {
+          topVal = avg;
+          topCategory = c.label;
+        }
+      });
+      return {
+        totalReviewers: count,
+        overallAverage: count ? (sumAvg / RATING_CATS.length).toFixed(2) : '-',
+        topCategory,
+        averages,
+      };
+    }
+
+    function renderHomeSummary(remoteSummary = null, sourceLabel = 'Local') {
+      const gasUrl = (localStorage.getItem(KEYS.GAS_URL) || '').trim();
+      const summary = remoteSummary || computeSummaryFromEntries(getEntries());
+
+      document.getElementById('homeTotalCount').textContent = summary.totalReviewers ?? 0;
+      document.getElementById('homeAvgScore').textContent = summary.overallAverage ?? '-';
+      document.getElementById('homeTopCategory').textContent = summary.topCategory || '-';
+      document.getElementById('homeConnStatus').textContent = gasUrl ? 'Google Sheets API' : 'Local Mode';
+      document.getElementById('homeSummarySource').textContent = `แหล่งข้อมูล: ${sourceLabel}`;
+
+      document.getElementById('homeCategoryBars').innerHTML = RATING_CATS.map(c => {
+        const val = Number(summary.averages?.[c.key] || 0);
+        const pct = Math.min(100, (val / 5) * 100);
+        return `
+          <div class="rounded-xl bg-[#100610]/70 border border-[#ff4da6]/20 p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-[#ffd6e9]"><i class="fa-solid ${c.icon} text-[#ff4da6] mr-1.5"></i>${c.label}</span>
+              <span class="font-display font-bold text-white">${val.toFixed(2)} / 5</span>
+            </div>
+            <div class="h-2 rounded-full bg-[#1d0b1c] overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#c91868] to-[#ff4da6]" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchRemoteSummaryIfConfigured(notify = false) {
+      const gasUrl = (localStorage.getItem(KEYS.GAS_URL) || '').trim();
+      renderHomeSummary(null, 'Local');
+      if (!gasUrl) {
+        if (notify) showToast('แสดงสรุปจาก Local (ยังไม่ได้ตั้งค่า Google Sheets URL)', 'info');
+        return;
+      }
+      try {
+        const sep = gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${gasUrl}${sep}mode=summary`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && typeof data.totalReviewers === 'number') {
+          renderHomeSummary({
+            totalReviewers: data.totalReviewers,
+            overallAverage: Number(data.overallAverage || 0).toFixed(2),
+            topCategory: data.topCategory || '-',
+            averages: data.averages || {},
+          }, 'Google Sheets Live');
+          if (notify) showToast('อัปเดตสรุปจาก Google Sheets แล้ว', 'success');
+        }
+      } catch {
+        renderHomeSummary(null, 'Local (Fallback)');
+        if (notify) showToast('ดึงสรุปจาก Sheet ไม่ได้ ใช้ข้อมูล Local แทน', 'warning');
       }
     }
 
@@ -1053,27 +1278,6 @@ function doPost(e) {
       }
     }
 
-    function switchAdminTab(tab) {
-      if (!isAdmin()) return;
-      const formView = document.getElementById('formView');
-      const adminView = document.getElementById('adminView');
-      const tabForm = document.getElementById('tabFormBtn');
-      const tabAdmin = document.getElementById('tabAdminBtn');
-
-      if (tab === 'admin') {
-        formView.classList.add('hidden');
-        adminView.classList.remove('hidden');
-        tabAdmin.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer btn-neon text-white';
-        tabForm.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer text-[#ffd6e9]/85 hover:bg-[#ff4da6]/15';
-        renderAdminDashboard();
-      } else {
-        adminView.classList.add('hidden');
-        formView.classList.remove('hidden');
-        tabForm.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer btn-neon text-white';
-        tabAdmin.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-display font-semibold flex items-center justify-center gap-2 transition cursor-pointer text-[#ffd6e9]/85 hover:bg-[#ff4da6]/15';
-      }
-    }
-
     // =========================================================
     // 7. Initialization & Event Listeners
     // =========================================================
@@ -1084,6 +1288,14 @@ function doPost(e) {
       renderTagChips();
       applyBranding();
       syncAdminUI();
+      setActiveTab('home');
+      fetchRemoteSummaryIfConfigured(false);
+
+      document.getElementById('navHomeBtn').addEventListener('click', () => setActiveTab('home'));
+      document.getElementById('navFeedbackBtn').addEventListener('click', () => setActiveTab('feedback'));
+      document.getElementById('navAdminBtn').addEventListener('click', () => setActiveTab('admin'));
+      document.getElementById('homeStartFeedbackBtn').addEventListener('click', () => setActiveTab('feedback'));
+      document.getElementById('homeRefreshSummaryBtn').addEventListener('click', () => fetchRemoteSummaryIfConfigured(true));
 
       document.getElementById('feedbackForm').addEventListener('submit', handleFeedbackSubmit);
       document.getElementById('sendAnotherBtn').addEventListener('click', () => {
@@ -1106,7 +1318,7 @@ function doPost(e) {
       const modal = document.getElementById('adminModal');
       const openModal = () => {
         if (isAdmin()) {
-          switchAdminTab('admin');
+          setActiveTab('admin');
           return;
         }
         document.getElementById('adminPasscodeInput').value = '';
@@ -1129,7 +1341,7 @@ function doPost(e) {
           sessionStorage.setItem(KEYS.AUTH_SESSION, 'authenticated');
           closeModal();
           syncAdminUI();
-          switchAdminTab('admin');
+          setActiveTab('admin');
           showToast('เข้าสู่ระบบ Admin สำเร็จ', 'success');
         } else {
           showToast('Passcode ไม่ถูกต้อง', 'error');
@@ -1141,9 +1353,6 @@ function doPost(e) {
         syncAdminUI();
         showToast('ออกจากระบบ Admin แล้ว', 'info');
       });
-
-      document.getElementById('tabFormBtn').addEventListener('click', () => switchAdminTab('form'));
-      document.getElementById('tabAdminBtn').addEventListener('click', () => switchAdminTab('admin'));
 
       // Admin Mutations
       document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
